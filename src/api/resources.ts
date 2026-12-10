@@ -82,3 +82,48 @@ export function acceptInvitation(invitationToken: string, identityToken: string)
     { method: 'POST', identityToken },
   )
 }
+
+// ── Self-serve signup and onboarding ────────────────────────────────────────
+
+export type OnboardingState = {
+  has_workspace: boolean
+  needs_onboarding: boolean
+  organization_id: string | null
+  email_verified: boolean
+}
+
+export type OnboardingCatalog = {
+  industries: Array<{ key: string; name: string; vertical: string }>
+  agent_packs: Array<{ key: string; name: string; description: string }>
+}
+
+export type SelfServeWorkspace = {
+  organization_id: string
+  organization_slug: string
+  membership_id: string
+  role: string
+}
+
+export type SelfServeWorkspaceInput = {
+  company_name: string
+  business_email?: string | null
+  industry: string
+  skill_pack_key: string
+  services: string[]
+  notes?: string | null
+}
+
+export function getOnboardingCatalog() {
+  return portalFetch<OnboardingCatalog>('/onboarding/catalog')
+}
+
+export function getOnboardingState() {
+  return portalFetch<OnboardingState>('/onboarding/state')
+}
+
+export function createWorkspace(input: SelfServeWorkspaceInput) {
+  return portalFetch<SelfServeWorkspace>('/onboarding/workspaces', {
+    method: 'POST',
+    ...jsonBody(input),
+  })
+}

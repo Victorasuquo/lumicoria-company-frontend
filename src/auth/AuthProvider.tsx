@@ -36,11 +36,17 @@ import type {
 import { portalQueryClient } from '../portal/query'
 import { isFirebaseConfigured, portalAuth } from './firebase'
 
-type AuthStatus = 'loading' | 'unauthenticated' | 'choosing-organization' | 'authenticated'
+type AuthStatus =
+  | 'loading'
+  | 'unauthenticated'
+  | 'choosing-organization'
+  | 'needs-onboarding'
+  | 'authenticated'
 
 type SignInResult = {
   needsOrganization: boolean
   isAdmin?: boolean
+  needsOnboarding?: boolean
 }
 
 type AuthContextValue = {
@@ -59,6 +65,7 @@ type AuthContextValue = {
   switchOrganization: (organizationId: string) => Promise<void>
   selectEngagement: (engagementId: string | null) => void
   refreshContext: () => Promise<void>
+  completeOnboarding: (organizationId: string) => Promise<void>
   logout: () => Promise<void>
   hasScope: (scope: string) => boolean
 }
@@ -153,7 +160,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           )?.organization_id
             || availableDestinations[0]?.organization_id
             || discoveredContext.organization_id
-          if (!organizationId) throw new Error('No organisation is available for this identity.')
+          if (!organizationId) {
+            // A verified identity with no workspace yet is a self-serve user
+            // mid-signup: route them to onboarding instead of bouncing them to
+            // the login screen with no explanation.
+            if (firebaseUser.emailVerified) {
+              setSession(null)
+              setContext(null)
+              setPermissions(null)
+              setDestinations([])
+              setAdminContext(null)
+              setStatus('needs-onboarding')
+              return
+            }
+            throw new Error('No organisation is available for this identity.')
+          }
           const { data: nextSession } = await createPortalSession(identityToken, organizationId, true)
           await applyContext(nextSession, organizationId)
         }
@@ -253,12 +274,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const organizationId = availableDestinations[0]?.organization_id
       || discoveredContext.organization_id
+    if (!organizationId) {
+      // Verified sign-in with no workspace: send them into self-serve onboarding.
+      if (credential.user.emailVerified) {
+        setContext(null)
+        setPermissions(null)
+        setDestinations([])
+        setAdminContext(null)
+        setStatus('needs-onboarding')
+        return { needsOrganization: false, needsOnboarding: true }
+      }
+      throw new Error('Verify your email address to continue.')
+    }
     const { data: nextSession } = await withIdentityRetry((token) =>
       createPortalSession(token, organizationId, rememberMe),
     )
     await applyContext(nextSession, organizationId)
     return { needsOrganization: false }
   }, [applyContext])
+
+  const completeOnboarding = useCallback(async (organizationId: string) => {
+    if (!firebaseUser) {
+      throw new Error('Sign in again to finish setting up your workspace.')
+    }
+    const identityToken = await firebaseUser.getIdToken(true)
+    const { data: nextSession } = await createPortalSession(
+      identityToken,
+      organizationId,
+      true,
+    )
+    await applyContext(nextSession, organizationId)
+  }, [applyContext, firebaseUser])
 
   const chooseOrganization = useCallback(async (organizationId: string) => {
     if (!pendingIdentityToken) {
@@ -372,10 +418,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     switchOrganization,
     selectEngagement,
     refreshContext,
+    completeOnboarding,
     logout,
     hasScope,
   }), [
     chooseOrganization,
+    completeOnboarding,
     context,
     adminContext,
     destinations,

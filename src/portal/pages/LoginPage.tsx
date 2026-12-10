@@ -48,7 +48,13 @@ export function LoginPage() {
     try {
       const result = await signIn(email, password, rememberMe)
       navigate(
-        result.isAdmin ? '/portal/admin' : result.needsOrganization ? '/portal/organizations' : '/portal',
+        result.isAdmin
+          ? '/portal/admin'
+          : result.needsOnboarding
+            ? '/portal/onboarding/new'
+            : result.needsOrganization
+              ? '/portal/organizations'
+              : '/portal',
         { replace: true },
       )
     } catch (caught) {
@@ -170,7 +176,8 @@ export function LoginPage() {
               {!submitting && <ArrowRight aria-hidden="true" weight="bold" />}
             </button>
           </form>
-          <p className="portal-auth-help">Access is invitation-only. <a href="/portal/request-access">Request a company workspace</a> or contact your Lumicoria engagement lead.</p>
+          <p className="portal-auth-help">New to Lumicoria? <a href="/portal/signup">Create an account</a> and set up your workspace in minutes.</p>
+          <p className="portal-auth-help">Prefer a guided setup? <a href="/portal/request-access">Request a company workspace</a> or contact your Lumicoria engagement lead.</p>
         </div>
       </section>
       <footer className="portal-auth-footer">

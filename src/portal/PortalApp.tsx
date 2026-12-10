@@ -16,6 +16,8 @@ const CommandCenterPage = lazy(() => import('./pages/CommandCenterPage').then(({
 const DeliverablesPage = lazy(() => import('./pages/DeliverablesPage').then(({ DeliverablesPage: Page }) => ({ default: Page })))
 const InvitationPage = lazy(() => import('./pages/InvitationPage').then(({ InvitationPage: Page }) => ({ default: Page })))
 const LoginPage = lazy(() => import('./pages/LoginPage').then(({ LoginPage: Page }) => ({ default: Page })))
+const SignupPage = lazy(() => import('./pages/SignupPage').then(({ SignupPage: Page }) => ({ default: Page })))
+const OnboardingWizardPage = lazy(() => import('./pages/OnboardingWizardPage').then(({ OnboardingWizardPage: Page }) => ({ default: Page })))
 const MilestonesPage = lazy(() => import('./pages/MilestonesPage').then(({ MilestonesPage: Page }) => ({ default: Page })))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then(({ NotificationsPage: Page }) => ({ default: Page })))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then(({ OnboardingPage: Page }) => ({ default: Page })))
@@ -133,6 +135,8 @@ export function PortalApp() {
           <Suspense fallback={<PortalLoading />}>
             <Routes>
               <Route path="/portal/login" element={<LoginPage />} />
+              <Route path="/portal/signup" element={<SignupPage />} />
+              <Route path="/portal/onboarding/new" element={<OnboardingWizardPage />} />
               <Route path="/portal/request-access" element={<RequestAccessPage />} />
               <Route path="/portal/request-access/:requestId" element={<AccessRequestStatusPage />} />
               <Route path="/portal/invitations/:token" element={<InvitationPage />} />

@@ -8,6 +8,7 @@ export function RequirePortalSession() {
 
   if (status === 'loading') return <PortalLoading />
   if (status === 'choosing-organization') return <Navigate to="/portal/organizations" replace />
+  if (status === 'needs-onboarding') return <Navigate to="/portal/onboarding/new" replace />
   if (status !== 'authenticated') {
     return <Navigate to="/portal/login" replace state={{ from: location.pathname }} />
   }
