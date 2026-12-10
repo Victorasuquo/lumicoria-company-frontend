@@ -6903,3 +6903,178 @@ body.billing-print-mode .billing-receipt-sheet { position: fixed !important; ins
   .billing-receipt-meta { gap: 13px; }
   .billing-receipt-footer { flex-direction: column; }
 }
+
+/* Self-serve onboarding wizard
+   --------------------------------------------------------------- */
+.onboarding-summary {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  margin-top: 32px;
+}
+.onboarding-summary div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.74rem;
+}
+.onboarding-summary span { color: #8f98a6; }
+.onboarding-summary strong {
+  color: #e7eaf0;
+  font-weight: 600;
+  text-align: right;
+  letter-spacing: -0.01em;
+}
+
+.onboarding-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.onboarding-pack-card {
+  position: relative;
+  display: block;
+  padding: 15px 16px;
+  color: var(--portal-ink);
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid var(--portal-line);
+  border-radius: 13px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.onboarding-pack-card:hover {
+  background: #fff;
+  border-color: rgba(101, 84, 232, 0.45);
+}
+.onboarding-pack-card.is-selected {
+  background: #fff;
+  border-color: #6554e8;
+  box-shadow: 0 10px 26px rgba(101, 84, 232, 0.14);
+}
+.onboarding-pack-card input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+.onboarding-pack-card strong {
+  display: block;
+  padding-right: 26px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.onboarding-pack-card small {
+  display: block;
+  margin-top: 6px;
+  color: var(--portal-muted);
+  font-size: 0.68rem;
+  font-weight: 450;
+  line-height: 1.45;
+}
+.onboarding-pack-check {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  display: grid;
+  width: 19px;
+  height: 19px;
+  color: #fff;
+  border: 1.5px solid var(--portal-line-strong);
+  border-radius: 50%;
+  place-items: center;
+}
+.onboarding-pack-check svg { width: 12px; height: 12px; }
+.onboarding-pack-card.is-selected .onboarding-pack-check {
+  background: #6554e8;
+  border-color: #6554e8;
+}
+
+.onboarding-field-block { display: grid; gap: 6px; }
+.onboarding-field-label {
+  color: var(--portal-ink);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.onboarding-chips {
+  display: flex;
+  margin-top: 4px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.onboarding-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  color: var(--portal-ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid var(--portal-line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+.onboarding-chip:hover { border-color: rgba(101, 84, 232, 0.45); }
+.onboarding-chip input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+.onboarding-chip svg { width: 12px; height: 12px; }
+.onboarding-chip.is-on {
+  color: #fff;
+  background: #372673;
+  border-color: #372673;
+}
+
+.onboarding-nav {
+  display: flex;
+  margin-top: 6px;
+  gap: 10px;
+}
+.onboarding-nav .portal-primary-button { flex: 1; }
+.portal-ghost-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 48px;
+  padding: 0 18px;
+  color: var(--portal-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  background: transparent;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 11px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.portal-ghost-button:hover {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(101, 84, 232, 0.4);
+}
+.portal-ghost-button svg { width: 15px; height: 15px; }
+
+.portal-request-step.is-done span { color: #aaa0ff; }
+.portal-request-step.is-done strong { color: #cfd4de; }
+.portal-request-step span svg { width: 13px; height: 13px; }
+
+@media (max-width: 640px) {
+  .onboarding-pack-grid { grid-template-columns: 1fr; }
+}
